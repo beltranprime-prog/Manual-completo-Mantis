@@ -55,6 +55,27 @@ th{color:var(--accent)}
 .st.e{background:var(--muted);color:var(--bg)}.st.c{background:var(--accent);color:var(--bg)}.st.v{background:var(--ok);color:var(--bg)}
 .lbl{color:var(--accent);font-weight:700}
 footer{margin-top:36px;color:var(--muted);font-size:.9rem}
+.flow h3{display:flex;align-items:center;gap:10px;margin:28px 0 10px}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:800;flex:none}
+.prog{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.ask{display:block;text-align:left;border-radius:14px;padding:16px;border:2px solid var(--border);line-height:1.45}
+.ask svg{width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ask b{display:block;font-size:1.08rem;margin:8px 0 2px}
+.ask span{display:block;color:var(--muted);font-size:.92rem}
+.ask em{display:block;font-style:normal;font-weight:700;font-size:.85rem;margin-top:10px;color:var(--muted)}
+.ask[aria-pressed="true"]{border-color:var(--ok);background:var(--surface2)}
+.ask[aria-pressed="true"] em{color:var(--ok)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span{border:1px dashed var(--border);border-radius:99px;padding:7px 14px;background:var(--surface)}
+.gate{border:2px dashed var(--border);border-radius:14px;padding:16px 18px;background:var(--surface)}
+.gate .state{font-weight:700;color:var(--orange)}
+.gate.open{border:2px solid var(--ok)}
+.gate.open .state{color:var(--ok)}
+.gate ol{margin:8px 0 0;padding-left:20px}
+.gate:not(.open) ol{opacity:.45}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 </head>
 <body>
@@ -72,6 +93,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.9rem}
   <button data-s="inicio" aria-current="true">Inicio</button>
   <button data-s="antes">Antes de llegar</button>
   <button data-s="speech">Speech de visita</button>
+  <button data-s="cierre">Cerrar la venta</button>
   <button data-s="smart">Smart questions</button>
   <button data-s="objeciones">Objeciones</button>
   <button data-s="comprar">Por qué comprar</button>
@@ -91,7 +113,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.9rem}
     <ol>
       <li><b>Antes de llegar:</b> revisa la ficha de Google del negocio y prepara los enlaces.</li>
       <li><b>En la visita:</b> sigue el speech, usa 5 o 6 preguntas en total y responde las objeciones.</li>
-      <li><b>Al cerrar:</b> repasa el checklist y deja una fecha de seguimiento si la respuesta es no.</li>
+      <li><b>Al cerrar:</b> pide solo lo de «Cerrar la venta», repasa el checklist y deja una fecha de seguimiento si la respuesta es no.</li>
     </ol>
   </div>
   <div class="note"><b>Cómo leer las cajas.</b> Texto normal = lo que se dice. Caja naranja = frase que puede usarse, pero con cuidado: lleva su riesgo y la versión segura. Caja verde = versión segura que se dice siempre que la naranja sea cuestionada.</div>
@@ -218,6 +240,51 @@ footer{margin-top:36px;color:var(--muted);font-size:.9rem}
   <div class="note"><b>"Que duerma tranquilo."</b><br><b>Riesgo:</b> promesa de bienestar.<br><b>Versión segura:</b> "Usted se queda con su negocio; nosotros nos encargamos de que el sitio esté listo y de los cambios durante un año."</div>
   <div class="note"><b>"Facturan el triple."</b><br><b>Riesgo:</b> dato sobre terceros que no podemos comprobar.<br><b>Versión segura:</b> "En [zona] hay negocios de [giro] con menos experiencia que el suyo que aparecen primero en Google, porque tienen ficha completa y sitio. Eso se lo puedo enseñar en vivo."<br><span class="tip">Solo se dice si revisaste la búsqueda en vivo ese día.</span></div>
   <div class="note"><b>"Cuesta menos que pagarle a un empleado, trabaja 24 horas y no lo demanda."</b><br><b>Riesgo:</b> compara un pago único con un sueldo, y el sitio no atiende llamadas. Suena a broma sobre personas.<br><b>Versión segura:</b> "Su sitio y su ficha están abiertos a toda hora para que lo encuentren, aunque usted esté cerrado. Quien atiende sigue siendo usted."</div>
+</section>
+
+<!-- CIERRE -->
+<section class="sec flow" id="s-cierre">
+  <h2>Cerrar la venta</h2>
+  <p class="tip">Pide solo lo necesario para empezar. Todo lo demás llega después, por WhatsApp.</p>
+
+  <h3><span class="n">1</span>En la visita: cuatro cosas</h3>
+  <div class="prog"><i id="bar"></i></div>
+  <p class="tip" id="count" aria-live="polite">0 de 4 listas</p>
+  <div class="asks" id="asks">
+    <button class="ask" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5M3 9h18M5 9v11h14V9M10 20v-6h4v6"/></svg><b>Nombre del negocio</b><span>Como lo conoce la gente.</span><em>Toca al tenerlo</em></button>
+    <button class="ask" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9c0 3 3 6 6 6"/></svg><b>WhatsApp del negocio</b><span>El número con el que atiende a sus clientes: el mismo de siempre, uno exclusivo del negocio o uno personal.</span><em>Toca al tenerlo</em></button>
+    <button class="ask" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Fotos del momento</b><span>Las que tenga en el celular o las que tomes tú con su permiso. Las que sean. Si no tiene, no se insiste.</span><em>Toca al tenerlo</em></button>
+    <button class="ask" aria-pressed="false" id="anticipo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><b>Anticipo del 50 %</b><span>En efectivo, transferencia o tarjeta. Entrega el recibo interno y regístralo el mismo día.</span><em>Toca al tenerlo</em></button>
+  </div>
+  <h3>Si lo tiene a la mano (sin insistir)</h3>
+  <div class="pills"><span>Redes sociales</span><span>Correo del negocio</span><span>Logo</span></div>
+
+  <h3>Frase para el cierre</h3>
+  <div class="say">«Para arrancar solo necesito su nombre, el WhatsApp con el que atiende a sus clientes y las fotos que tenga ahorita en el celular. Lo demás lo podemos agregar después. Si quiere, apartamos su lugar con el 50 %.»</div>
+  <button id="cphrase">Copiar frase</button>
+  <div class="note"><b>Si dice «déjame checar»:</b> «Sin problema, las que tenga ahorita; después se pueden agregar».</div>
+
+  <h3><span class="n">2</span>Después del anticipo: Google Maps</h3>
+  <div class="gate" id="gate">
+    <div class="state" id="gstate">🔒 No se pide antes del anticipo</div>
+    <ol>
+      <li>El cliente abre el perfil de su negocio en Google.</li>
+      <li>Entra a la configuración del perfil, en «Personas y acceso».</li>
+      <li>Agrega el correo de Mantis como administrador. No le pidas su contraseña.</li>
+    </ol>
+  </div>
+
+  <h3><span class="n">3</span>Más adelante, por WhatsApp</h3>
+  <div class="box"><ul>
+    <li>Más fotos, de productos o de obras.</li>
+    <li>Dominio, si ya tiene uno.</li>
+    <li>Horario exacto y servicios, si no quedaron claros.</li>
+  </ul></div>
+  <div class="box"><b>Reglas del cierre</b><ul>
+    <li>En la visita no pidas como requisito más que las cuatro cosas.</li>
+    <li>No prometas fechas de entrega distintas a las del contrato.</li>
+  </ul></div>
+  <button id="reset">Reiniciar para el siguiente cliente</button>
 </section>
 
 <!-- SMART QUESTIONS -->
@@ -1083,6 +1150,21 @@ $("schips").addEventListener("click", e => {
 
 sChips();
 sRender();
+
+/* Cierre */
+function cierre(){
+  const a=[...document.querySelectorAll("#asks .ask")], n=a.filter(b=>b.getAttribute("aria-pressed")==="true").length;
+  a.forEach(b=>b.querySelector("em").textContent=b.getAttribute("aria-pressed")==="true"?"Listo ✓":"Toca al tenerlo");
+  $("bar").style.width=(n*25)+"%"; $("count").textContent=n+" de 4 listas";
+  const paid=$("anticipo").getAttribute("aria-pressed")==="true";
+  $("gate").classList.toggle("open",paid);
+  $("gstate").textContent=paid?"🔓 Anticipo recibido: ya puedes pedir el acceso":"🔒 No se pide antes del anticipo";
+}
+$("asks").addEventListener("click",e=>{const b=e.target.closest(".ask"); if(!b)return; b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true"); cierre();});
+$("reset").addEventListener("click",()=>{document.querySelectorAll("#asks .ask").forEach(b=>b.setAttribute("aria-pressed","false")); cierre(); window.scrollTo({top:0});});
+$("cphrase").addEventListener("click",e=>{const b=e.target, f=()=>b.textContent="No se pudo copiar";
+  if(!navigator.clipboard) return f();
+  navigator.clipboard.writeText(document.querySelector("#s-cierre .say").textContent.replace(/[«»]/g,"")).then(()=>{b.textContent="Copiado ✓"; setTimeout(()=>b.textContent="Copiar frase",1800);},f);});
 </script>
 </body>
 </html>
